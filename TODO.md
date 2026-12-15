@@ -20,9 +20,15 @@ also reported by `pylint`, which is automatically invoked by the `check.py` scri
 
 ## Open Tasks
 # TODO:
+- [ ] 2026.12.15.17.26 H Kiosks built on Ubuntu Server 26.04.1 cannot forge when `wear_reduction` is enabled because 26.04.1 seems
+                         to enable ZRAM swap unlike 24.04.x.  The solution requires passing the target platform to each forge step
+                         (in `ForgeContext`) so that the step can see that it should **not** attempt to edit the
+                         `/etc/default/zramswap` file.  Actually, the problem is that Fable has "fixed" my code - it worked before.
+                         My code did not fail if the replacement string was not present, an error on my part, which Fable's does.
+- [ ] 2026.12.15.17.18 H Kiosks built on Ubuntu Server 26.04.1 reports an error about an invalid argument in the kernel cmdline.
 - [ ] 2026.12.15.17.08 H Claude Fable trashed the nice forge log a bit by outputting various status messages without STEP, etc.
                          More specifically, this happens in `KioskConfig.py` when disabling unused network cards and when assigning
-						 Wi-Fi power state when `wifi_boost` is enabled.
+                         Wi-Fi power state when `wifi_boost` is enabled.
 - [ ] 2026.12.15.14.50 H `check.py`: Make `pylint` run with `-j 0` again once a new version of the `dill` package is released.
                          It was changed to `-j 1` because `dill` 0.4.1 crashes in multi-threaded mode on Python 3.15.3.
 - [ ] 2026.12.15.16.25 H Consider to desnapify the target kiosk if and only if it does not use Chromium or Wayland.
