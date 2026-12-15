@@ -96,7 +96,7 @@ class KioskCheck(KioskDriver):
 		words  = TextBuilder()
 		words += which("pylint")
 		words += "-j"
-		words += "0"
+		words += "1"
 
 		for word in sources:
 			words += word
