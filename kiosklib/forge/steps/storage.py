@@ -69,19 +69,25 @@ class WearReductionStep(ForgeStep):
 		# NOTE: See https://linuxblog.io/raspberry-pi-performance-add-zram-kernel-parameters/ for more information.
 		script += AptAction("... Installing 'zram-tools' to configure compressed swap in memory.", "apt-get install -y zram-tools")
 
+		# NOTE: Ubuntu Server 26.04.x enables ALGO= and PERCENT= in '/etc/default/zramswap', which Ubuntu Server 24.04.x doesn't.
+		comment = '#' if context.system[:20] == "Ubuntu Server 24.04." else ''
+
+		# Raspberry Pi's are generally rather limited on RAM so use zstd instead of lz4.
 		script += ReplaceTextAction(
 			"... Configuring zram swap to use the zstd compression algorithm.",
 			"/etc/default/zramswap",
-			"#ALGO=lz4",
+			comment + "ALGO=lz4",
 			"ALGO=zstd"
 		)
 
+		# Fifty percent ZRAM swap space is too much on smaller Raspberry Pi's.  Let's reduce it to 25 percent.
 		script += ReplaceTextAction(
 			"... Configuring zram swap to use one quarter of available memory.",
 			"/etc/default/zramswap",
-			"#PERCENT=50",
+			comment + "PERCENT=50",
 			"PERCENT=25"
 		)
+		del comment
 
 		# Configure the kernel for using the RAM swap file aggressively (to speed up the system and reduce media wear).
 		# NOTE: See https://linuxblog.io/raspberry-pi-performance-add-zram-kernel-parameters/ for more information.

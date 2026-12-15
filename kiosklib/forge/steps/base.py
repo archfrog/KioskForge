@@ -36,6 +36,7 @@ from kiosklib.core.invoke import Runner
 from kiosklib.core.logger import Logger
 from kiosklib.core.paths import KIOSK, KioskPaths
 from kiosklib.forge.actions import Action, ActionList
+from kiosklib.runtime.system import system_get
 
 
 class ForgeContext:
@@ -48,12 +49,14 @@ class ForgeContext:
 			runner: Used by steps that need to examine the system (in order to decide what to do) or to change it.
 			board : The Raspberry Pi board that the kiosk runs on: 'Pi 4B', 'Pi 5', or an empty string if unknown.
 			paths : The name of the kiosk user and the location of everything in the home folder of that user.
+			system: (Inferred from the running system.) The pretty name of the operating system that we're running on.
 		"""
 		self.__kiosk = kiosk
 		self.__logger = logger
 		self.__runner = runner
 		self.__board = board
 		self.__paths = paths
+		self.__system = system_get()
 
 	@property
 	def kiosk(self) -> Kiosk:
@@ -74,6 +77,10 @@ class ForgeContext:
 	@property
 	def paths(self) -> KioskPaths:
 		return self.__paths
+
+	@property
+	def system(self) -> str:
+		return self.__system
 
 
 class ForgeStep(abc.ABC):
