@@ -14,17 +14,12 @@ Please notice that the task list of KioskForge is *currently* found in two place
 5. `D` = Dropped, a task that has been dropped for some reason.
 6. `[x]` = Completed, a task that has been closed for some reason.
 
+
 ## Tasks in the Source Code
 **NOTE:** Use `grep -FR TODO: *.py kiosklib` to see the current list of task items embedded in the source code.  These are
 also reported by `pylint`, which is automatically invoked by the `check.py` script (so simply run `check.py` to see them).
 
 ## Open Tasks
-# TODO:
-- [ ] 2026.12.15.18.36 H Kiosks using Ubuntu Server 26.04.1 still have issues with touchscreens - you need to double-click for it
-                         to register.  This is probably an issue in KioskForge's configuration of X11 or Tkinter somewhere.  It
-                         could also be an issue with MPV, which plays back videos and handles it when the user clicks the touch
-                         screen.  Ubuntu Server 26.04.1 provides MPV v0.41.0 instead of MPV v0.37.0 in Ubuntu 24.04.5.  This could
-                         possibly also be a bug in MPV itself.  I'd like to support Ubuntu 26.04 so fix this!
 - [ ] 2026.12.15.17.18 H Kiosks built on Ubuntu Server 26.04.1 reports an error about an invalid argument in the kernel cmdline.
 - [ ] 2026.12.15.17.08 H Claude Fable trashed the nice forge log a bit by outputting various status messages without STEP, etc.
                          More specifically, this happens in `KioskConfig.py` when disabling unused network cards and when assigning
@@ -194,7 +189,15 @@ also reported by `pylint`, which is automatically invoked by the `check.py` scri
 - [ ] 2025.03.05.18.25 L Make the script download the current [Ubuntu Server image](https://cdimage.ubuntu.com/releases/noble/release/ubuntu-24.04.2-preinstalled-server-arm64+raspi.img.xz).
 - [ ] 2024.10.10.xx.xx L Support Wayland instead of X11.  Use [wlr-randr](https://github.com/emersion/wlr-randr) instead of `xrandr`.
 
+
 ## Completed Tasks
+- [x] 2026.12.15.18.36 H Kiosks using Ubuntu Server 26.04.1 still have issues with touchscreens - you need to double-click for it
+                         to register.  This is probably an issue in KioskForge's configuration of X11 or Tkinter somewhere.  It
+                         could also be an issue with MPV, which plays back videos and handles it when the user clicks the touch
+                         screen.  Ubuntu Server 26.04.1 provides MPV v0.41.0 instead of MPV v0.37.0 in Ubuntu 24.04.5.  This could
+                         possibly also be a bug in MPV itself.  I'd like to support Ubuntu 26.04 so fix this!
+                         I asked Claude Opus 5.5 to rewrite `MediaPlayer.py` to use `mpv` from PyPi (`libmpv` with a Python
+                         binding) and that solved the problem.  It was MPV's dragging feature that interfered.
 - [x] 2026.12.15.18.13 H Fable fixed the long-standing issue to print the proper extension (`.py` or `.exe`) after the product name
                          but this looks silly.  Not Fable's fault.  It should display the product name without an extension.
 - [x] 2026.12.15.17.26 H Kiosks built on Ubuntu Server 26.04.1 cannot forge when `wear_reduction` is enabled because 26.04.1 seems
@@ -229,24 +232,24 @@ also reported by `pylint`, which is automatically invoked by the `check.py` scri
                          option would become redundant just like the `user_fonts` option.  Would this introduce problems?  None
                          that I can see, but it would simplify many things.  If `Application` is present in the folder that
                          contains the `KioskForge.kiosk` file, then `user_folder` is automatically enabled.
-						 Added in v1.06 and the `user_folder` and `user_fonts` have been removed.
+	Added in v1.06 and the `user_folder` and `user_fonts` have been removed.
 - [x] 2026.05.21.00.08 H Eliminiate the `redact_prepare` and `redact_report` methods in `kiosk.py`.
 - [x] 2025.06.02.15.44 H Somehow make the forge process capable of powering off or rebooting according to the user's needs.
                          The end-user *should* **always** test the kiosk before deploying it.  After that, simply pull the power or
-						 ssh to the kiosk and execute `sudo poweroff`.
+	ssh to the kiosk and execute `sudo poweroff`.
 - [x] 2026.05.28.22.31 H Make the `regulatory domain` (Wi-Fi country code) work on Ubuntu 26.04 and verify that it works on 24.04.
                          It doesn't appear to work on either 24.04 or 26.04.  Both are set to DE instead of DK.  I've spent hours
-						 on this issue and have no solution as none of the suggestions I tried worked.  For the time being, I pass
-						 in the regulatory domain as a kernel command line argument (in `cmdline.txt`).  It *may* be that the
-						 problems I am experiencing are caused by my Asus router, which possibly replies with a wrong reg. domain.
-						 Even setting it on the kernel command line has no lasting effect.  I give up for now.
+	on this issue and have no solution as none of the suggestions I tried worked.  For the time being, I pass
+	in the regulatory domain as a kernel command line argument (in `cmdline.txt`).  It *may* be that the
+	problems I am experiencing are caused by my Asus router, which possibly replies with a wrong reg. domain.
+	Even setting it on the kernel command line has no lasting effect.  I give up for now.
 - [x] 2026.05.31.02.53 U The `sound_card` option is completely broken - KioskForge **never** selects any output device!  Instead,
                          `KioskStart.py` simply sets the volume on **all** sinks detected by PipeWire.  THIS IS A BUG!
-						 The bug was introduced when I switched from using `pactl` to using `wpctl`.  The latter is useless for us.
-						 KioskForge now, once again, sets the default sound card using PulseAudio's `pactl` tool.
+	The bug was introduced when I switched from using `pactl` to using `wpctl`.  The latter is useless for us.
+	KioskForge now, once again, sets the default sound card using PulseAudio's `pactl` tool.
 - [x] 2026.05.27.09.15 H Make the `device` option redundant by auto-detecting the host Pi type in `KioskSetup.py`.  Also, if the
                          host is a Pi 5, the `sound_card` should be mapped from `jack` to `hdmi1` if possible.  This to allow
-						 developers to use a Pi 5 and easily later deploy the project to a Pi 4B, which does have a jack.
+	developers to use a Pi 5 and easily later deploy the project to a Pi 4B, which does have a jack.
 - [x] 2026.05.27.16.15 H Research the feasibility of making the GUI using PySide6.  PySide6 looks and works great, chosen!
 - [x] 2026.05.28.22.32 H Make a Wi-Fi PSK for the user's wifi password so that it is not stored in clear text anymore.
 - [x] 2026.05.14.07.07 H Use the existing, mandatory SSH connection to the kiosk to upgrade and operate it.  Drop the idea of
