@@ -83,11 +83,13 @@ class MediumPreparer:
 		# NOTE: Options are assigned, not appended, so that preparing the same medium twice does not duplicate them.
 		kernel_options = KernelOptions()
 		kernel_options.load(path)
-		#...Ask the kernel to shut up.
+		#... Ask the kernel to shut up.
 		kernel_options.assign("quiet")
-		#...Ask the kernel to only report errors, critical errors, alerts, and emergencies (messages below level 4).
+		#... Ask the Raspberry Pi kernel to NOT display the four raspberries on the initial screen.
+		kernel_options.assign("logo.nologo")
+		#... Ask the kernel to only report errors, critical errors, alerts, and emergencies (messages below level 4).
 		kernel_options.assign("loglevel=4")
-		#...Ask systemd to shut up.
+		#... Ask systemd to shut up.
 		kernel_options.assign("systemd.show_status=auto")
 		# NOTE: We shouldn't have to pass a kernel parameter for the 'regulatory domain' but the 'network-config' values aren't
 		# NOTE: picked up at my place in Denmark so I get the regulatory domain for Germany (DE), which is plain wrong.
