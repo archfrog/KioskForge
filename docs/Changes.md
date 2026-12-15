@@ -2,31 +2,30 @@
 This document presents the important changes made to each KioskForge release from v0.18 onwards:
 
 ## Known Issues
-1. Some touchscreens lag a lot on Ubuntu Server 26.04 so we strongly recommend staying on 24.04.x for the time being.
+1. KioskForge has **never** been tested with IPv6 and does not support it in its current state.  I don't have access to IPv6 so I can't develop and test this feature.
 2. KioskForge does not currently support using HDMI-2 (board: HDMI1) on the Raspberry Pis.  This is a rather low priority issue but let me know if it causes problems for you.
-3. KioskForge has **never** been tested with IPv6 and does not support it in its current state.  I don't have access to IPv6 so I can't develop and test this feature.
-4. KioskForge sorely lacks a GUI.  This is work in progress but not as a very high priority.
-5. Support for remote upgrades of KioskForge and/or the user application via the GUI is work in progress.
+3. KioskForge sorely lacks a GUI.  This is work in progress but not as a very high priority.
 
 ## Version 1.14 (2026.12.15)
-1. This version is the result of my friend Alexandre asking Claude Fable (AI) to check KioskForge's source code.  Thanks, Claude Fable for your valuable contributions!
-1. Fixed the problem that `KioskForge.py upgrade` rejected every kiosk file made by an older version.  New options are now added with their default values and listed on the screen.
-2. Fixed the problem that `KioskForge.py prepare` did not recognize an installation medium given as a folder (for instance `/mnt/sd-card`), only as a drive root.  On Linux, the installation medium is now detected automatically, as it always was on Windows.
-3. Fixed the problem that the daily maintenance could hang forever, leaving the kiosk without its desktop until somebody cycled the power: On `cli` type kiosks (which waited for a desktop that isn't there), whenever `apt` had unused packages to remove (it waited for a confirmation that nobody could give), and whenever an `apt` command kept failing.  The kiosk now always reboots or powers off as configured.
-4. Fixed the problem that a program which exited normally (the user closed the X11 application or the browser) was never restarted.
-5. Fixed the problem that the forge process continued, and reported success, after certain steps had failed.  It now also fails if a system file cannot be modified as intended (for instance when disabling SSH password logins) instead of silently skipping the step.
-6. Fixed the problem that `KioskReport.py` always failed.  It no longer loads the entire system log into memory either.
-7. Fixed the problem that the output of X11 was kept in memory for as long as the kiosk was running.  The output is now written to `~/.startx.log`, which is included in the archive made by `KioskReport.py`.
-8. The private SSH key (`ssh_key_private`) is no longer copied to the kiosk.  The kiosk only needs the public key.
-9. Open Wi-Fi networks (no `wifi_code`) and Wi-Fi network names with quotes or backslashes in them now work.
-10. The `user_packages` option now accepts a single package (as shown in its documentation) and the `comment` option now rejects the vertical bar (as stated in its documentation).  Times such as `5:30` are now understood as `05:30`.
-11. Unused network cards are now found by looking at their state rather than by assuming that they are named `eth0` and `wlan0`.  This also fixes that the forge process failed on a kiosk without a Wi-Fi card.
-12. A managed kiosk now only opens the discovery port (UDP 24948), to private (LAN) addresses, in its firewall instead of all UDP ports to the network that it happened to be forged on.  Kiosk discovery now works on networks of any size, not just /24 networks, and the discovery service shuts down gracefully.
-13. `web-wayland` type kiosks now honor the `mouse` option (the value `auto` is decided when the kiosk is forged).
-14. An unreadable or half finished upgrade found by `kiosk-booter.py` can no longer prevent the kiosk from starting.
-15. Text files, including `/etc/fstab` and the kiosk file itself, are now replaced atomically so that a loss of power cannot leave them half written.
-16. Added unit tests (see `docs/Contributing.md`), which are run by `check.py` and therefore also by `build.py`.  These have been disabled on Windows by Mikael because they failed on that platform.
-17. Reorganized the source code (see the `Source Code` section of `docs/Contributing.md`).  This changes nothing for users: The forge process performs exactly the same actions in exactly the same order as before.  The library `kiosklib` is now divided into six packages, the forge process is a list of independent steps instead of one very long function, the scripts that run on the kiosk share a common base, the options of a kiosk are typed, and the name and the folders of the kiosk user are defined in one place only.
+1. Claude Opus 5.5 (not Fable) fixed the issue with Ubuntu Server 26.04.1 - that our MPV-based media player script didn't register touches on touchscreens properly.  This was an issue with MPV's support for dragging playing movies, which Claude found and fixed.  The result is that Ubuntu 26.04.x is now officially supported again by KioskForge.  Thanks, Claude Opus 5.5 for your valuable contributions!
+2. This version is mostly a result of my friend Alexandre asking Claude Fable (AI) to check KioskForge's source code.  Thanks, Claude Fable for your valuable contributions!
+3. Fixed the problem that `KioskForge.py upgrade` rejected every kiosk file made by an older version.  New options are now added with their default values and listed on the screen.
+4. Fixed the problem that `KioskForge.py prepare` did not recognize an installation medium given as a folder (for instance `/mnt/sd-card`), only as a drive root.  On Linux, the installation medium is now detected automatically, as it always was on Windows.
+5. Fixed the problem that the daily maintenance could hang forever, leaving the kiosk without its desktop until somebody cycled the power: On `cli` type kiosks (which waited for a desktop that isn't there), whenever `apt` had unused packages to remove (it waited for a confirmation that nobody could give), and whenever an `apt` command kept failing.  The kiosk now always reboots or powers off as configured.
+6. Fixed the problem that a program which exited normally (the user closed the X11 application or the browser) was never restarted.
+7. Fixed the problem that the forge process continued, and reported success, after certain steps had failed.  It now also fails if a system file cannot be modified as intended (for instance when disabling SSH password logins) instead of silently skipping the step.
+8. Fixed the problem that `KioskReport.py` always failed.  It no longer loads the entire system log into memory either.
+9. Fixed the problem that the output of X11 was kept in memory for as long as the kiosk was running.  The output is now written to `~/.startx.log`, which is included in the archive made by `KioskReport.py`.
+10. The private SSH key (`ssh_key_private`) is no longer copied to the kiosk.  The kiosk only needs the public key.
+11. Open Wi-Fi networks (no `wifi_code`) and Wi-Fi network names with quotes or backslashes in them now work.
+12. The `user_packages` option now accepts a single package (as shown in its documentation) and the `comment` option now rejects the vertical bar (as stated in its documentation).  Times such as `5:30` are now understood as `05:30`.
+13. Unused network cards are now found by looking at their state rather than by assuming that they are named `eth0` and `wlan0`.  This also fixes that the forge process failed on a kiosk without a Wi-Fi card.
+14. A managed kiosk now only opens the discovery port (UDP 24948), to private (LAN) addresses, in its firewall instead of all UDP ports to the network that it happened to be forged on.  Kiosk discovery now works on networks of any size, not just /24 networks, and the discovery service shuts down gracefully.
+15. `web-wayland` type kiosks now honor the `mouse` option (the value `auto` is decided when the kiosk is forged).
+16. An unreadable or half finished upgrade found by `kiosk-booter.py` can no longer prevent the kiosk from starting.
+17. Text files, including `/etc/fstab` and the kiosk file itself, are now replaced atomically so that a loss of power cannot leave them half written.
+18. Added unit tests (see `docs/Contributing.md`), which are run by `check.py` and therefore also by `build.py`.  These have been disabled on Windows by Mikael because they failed on that platform.
+19. Reorganized the source code (see the `Source Code` section of `docs/Contributing.md`).  This changes nothing for users: The forge process performs exactly the same actions in exactly the same order as before.  The library `kiosklib` is now divided into six packages, the forge process is a list of independent steps instead of one very long function, the scripts that run on the kiosk share a common base, the options of a kiosk are typed, and the name and the folders of the kiosk user are defined in one place only.
 
 ## Version 1.13 (2026.11.03)
 1. Fixed the problem that CLI applications could no longer use the default console for error reporting and status messages.  Output to the standard output device was previously simply lost.
