@@ -22,7 +22,8 @@
 # INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE
 # OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #**********************************************************************************************************************************
-# This script invokes various Python checkers to statically analyze the KioskForge Python source files.
+# This script invokes various Python checkers to statically analyze the KioskForge Python source files and then runs the unit
+# tests found in the 'tests' folder.
 
 import glob
 import os
@@ -30,12 +31,11 @@ import shutil
 import sys
 from typing import List
 
-from kiosklib.builder import TextBuilder
-from kiosklib.driver import KioskDriver
-from kiosklib.errors import CommandError, KioskError
-from kiosklib.invoke import invoke_list
-from kiosklib.logger import Logger
-from kiosklib.various import ramdisk_get
+from kiosklib.core.builder import TextBuilder
+from kiosklib.core.driver import KioskDriver
+from kiosklib.core.errors import CommandError, KioskError
+from kiosklib.core.logger import Logger
+from kiosklib.core.ramdisk import ramdisk_get
 
 
 def which(name : str) -> str:
@@ -56,7 +56,7 @@ class KioskCheck(KioskDriver):
 		del logger
 		del origin
 
-		sources = glob.glob("*.py") + ["kiosklib"]
+		sources = glob.glob("*.py") + ["kiosklib", "tests"]
 
 		# Parse command-line arguments.
 		if arguments:
@@ -83,7 +83,7 @@ class KioskCheck(KioskDriver):
 		for source in sources:
 			words += source
 
-		result = invoke_list(words.list)
+		result = self.runner.run(words.list)
 		if result.status != 0:
 			print("MyPy messages:")
 			print()
@@ -106,7 +106,7 @@ class KioskCheck(KioskDriver):
 		# NOTE: Yes, I do prefer that my tools' persistent files are rebuilt once in a while (whenever I reboot).
 		environment = os.environ | {"PYLINTHOME" : ramdisk + self.version.product + os.sep + "pylint"}
 
-		result = invoke_list(words.list, environment)
+		result = self.runner.run(words.list, environment)
 		output = result.output.strip()
 		if output:
 			print("pylint messages:")
@@ -125,12 +125,32 @@ class KioskCheck(KioskDriver):
 		words += which("pyrefly")
 		words += "check"
 
-		result = invoke_list(words.list)
+		result = self.runner.run(words.list)
 		if result.status != 0:
 			print("Pyrefly message:")
 			print()
 			print(result.output)
 			failures.append("Pyrefly")
+		del result
+		del words
+
+		#************************* Run the unit tests in the 'tests' folder using the current Python interpreter. ****************
+		words  = TextBuilder()
+		words += sys.executable
+		words += "-m"
+		words += "unittest"
+		words += "discover"
+		words += "--start-directory"
+		words += "tests"
+		words += "--top-level-directory"
+		words += "."
+
+		result = self.runner.run(words.list)
+		if result.status != 0:
+			print("Unit test messages:")
+			print()
+			print(result.output)
+			failures.append("unit tests")
 		del result
 		del words
 

@@ -35,14 +35,13 @@ import sys
 
 import pyinstaller_versionfile
 
-from kiosklib.builder import TextBuilder
-from kiosklib.driver import KioskDriver
-from kiosklib.errors import CommandError, KioskError
-from kiosklib.invoke import invoke_list_safe
-from kiosklib.logger import Logger
-from kiosklib.kiosk import Kiosk
-from kiosklib.various import ramdisk_get
-from kiosklib.version import Version
+from kiosklib.core.builder import TextBuilder
+from kiosklib.core.driver import KioskDriver
+from kiosklib.core.errors import CommandError, KioskError
+from kiosklib.core.logger import Logger
+from kiosklib.config.kiosk import Kiosk
+from kiosklib.core.ramdisk import ramdisk_get
+from kiosklib.core.version import Version
 
 # The list of documentation files to include in the release .exe file and to ship to the web server.
 DOCS = [
@@ -190,7 +189,7 @@ class KioskBuild(KioskDriver):
 			else:
 				raise KioskError(f"Unable to locate file: {file}")
 
-			invoke_list_safe(words.list)
+			self.runner.run_safe(words.list)
 
 		# Generate a brand new, up-to-date template kiosk by saving an empty, blank kiosk.
 		Kiosk(version).save(paths.temppath + os.sep + "Template.kiosk")
@@ -271,7 +270,7 @@ class KioskBuild(KioskDriver):
 		# Specify the name of the script that makes up the PyInstaller application.
 		words += "KioskForge.py"
 
-		invoke_list_safe(words.list)
+		self.runner.run_safe(words.list)
 
 		# Remove the 'KioskForge.spec' file as it is automatically re-generated whenever PyInstaller is invoked.
 		if os.path.isfile("KioskForge.spec"):
@@ -295,7 +294,7 @@ class KioskBuild(KioskDriver):
 		words += command
 		words += "/cc"
 		words += paths.temppath + os.sep + "KioskForge.iss"
-		invoke_list_safe(words.list)
+		self.runner.run_safe(words.list)
 		del command
 		del words
 
@@ -314,7 +313,7 @@ class KioskBuild(KioskDriver):
 		words  = TextBuilder()
 		words += command
 		words += "check.py"
-		invoke_list_safe(words.list)
+		self.runner.run_safe(words.list)
 
 	def ship(self, source : str, target : str) -> None:
 		command = shutil.which("scp")
@@ -326,7 +325,7 @@ class KioskBuild(KioskDriver):
 
 		# Use the .ssh/config file found at HOME, not some idiotic Windows-style "C:\Users\Foo\.ssh\config".
 		words += "-F"
-		words += os.environ["HOME"] + ".ssh/config"
+		words += os.path.join(os.environ["HOME"], ".ssh", "config")
 
 		# Preserve file date when copying to the web server.
 		words += "-p"
@@ -335,7 +334,7 @@ class KioskBuild(KioskDriver):
 		words += source
 		words += target
 
-		invoke_list_safe(words.list)
+		self.runner.run_safe(words.list)
 
 	def tag(self, version : str) -> None:
 		command = shutil.which("git")
@@ -349,7 +348,7 @@ class KioskBuild(KioskDriver):
 		words += version
 		words += "-m"
 		words += f"Release v{version}."
-		invoke_list_safe(words.list)
+		self.runner.run_safe(words.list)
 
 	def _main(self, logger : Logger, origin : str, arguments : List[str]) -> None:
 		# Delete two standard arguments that we don't currently use for anything.

@@ -25,8 +25,8 @@ To prepare for developing on KioskForge, follow this procedure:
 6. Activate the virtual environment on Windows: `.venv\Scripts\activate`
 7. Activate the virtual environment on Linux/Mac: `source .venv/bin/activate`
 8. Download and install required dependencies: `uv sync`
-9. Run the static analyzers on Windows: `check`
-10. Run the static analyzers on Linux: `./check.py`
+9. Run the static analyzers and the unit tests on Windows: `check`
+10. Run the static analyzers and the unit tests on Linux: `./check.py`
 
 ### Dependencies
 The actual list of [PyPi](https://pypi.org) packages that KioskForge uses is as follows:
@@ -52,6 +52,71 @@ The environment variables should be set at all times when working on KioskForge,
 `check.py` development scripts.
 
 Run the script `check.py` (all platforms) to make MyPy, pylint, and Pyrefly check the code and report any discovered issues.
+The script finishes by running the unit tests.
+
+### Source Code
+The scripts in the project folder (`KioskForge.py`, `KioskSetup.py`, etc.) are thin: They parse the command line and call the
+library `kiosklib`, which is where the actual work is done.  The library is divided into six packages:
+
+| Package              | Contents                                                                                           |
+| -------------------- | -------------------------------------------------------------------------------------------------- |
+| `kiosklib.core`      | Errors, logging, files, the runner that starts programs, and the layout of the kiosk (`paths.py`). |
+| `kiosklib.config`    | The options of a kiosk (`kiosk.py`), the kiosk file reader and writer, and the password hashing.   |
+| `kiosklib.medium`    | Recognizes and prepares the installation medium (used by `KioskForge.py` on the desktop computer). |
+| `kiosklib.forge`     | The forge process: Actions, the script that executes them, and the steps that create them.         |
+| `kiosklib.runtime`   | What runs on the kiosk after it has been forged: Startup, the desktop monitor, maintenance, etc.   |
+| `kiosklib.discovery` | The protocol, the server, and the client used to discover kiosks on the local network.             |
+
+Everything is built on top of `kiosklib.core` and `kiosklib.config`.
+
+Some rules that keep the code easy to test and safe to change:
+
+1. **Programs are started through a runner.**  Code that needs to start a program is handed a `Runner` (`kiosklib.core.invoke`)
+   by its creator and never uses `subprocess` directly.  The scripts use `SystemRunner`; the unit tests use a runner that merely
+   records the commands, which is how the tests check what a script would do without doing it.
+2. **The kiosk user and its folders are defined in `kiosklib/core/paths.py` only.**  Never write `/home/kiosk` or `"kiosk"`
+   elsewhere, use `KioskPaths` instead.  The one exception is `kiosk-booter.py`, which cannot use the library as it is the
+   script that installs it.
+3. **The options of a kiosk are typed attributes of the `Kiosk` class.**  A new option is added in `kiosklib/config/kiosk.py`
+   as `self.name = self.add(SomeField("name", ...))`, after which MyPy knows the type of `kiosk.name.data`.
+4. **Scripts that run on the kiosk derive from `KioskScript`** (`kiosklib.runtime.kioskscript`), which checks the platform, the
+   privileges, and the arguments, and loads the kiosk file.
+
+#### Adding a Step to the Forge Process
+The forge process is a list of steps (`FORGE_STEPS` in `kiosklib/forge/plan.py`).  Each step is a small class, found in one of
+the modules in `kiosklib/forge/steps`, that examines the options of the kiosk and returns the actions to execute:
+
+```python
+class BluetoothStep(ForgeStep):
+	"""Disables Bluetooth unless the kiosk needs it."""
+
+	def applies(self, context : ForgeContext) -> bool:
+		return not context.kiosk.bluetooth.data
+
+	def _build(self, context : ForgeContext, script : ActionList) -> None:
+		script += ExternalAction("Disabling Bluetooth.", "systemctl disable --now bluetooth.service")
+```
+
+To add a step, write the class, insert an instance of it at the right position in `FORGE_STEPS` (the order matters), and add
+tests to `tests/test_forgeplan.py`.  A step never changes the system itself: It only creates actions, which is why a complete
+forge script can be built, and examined, by a unit test on any computer.
+
+### Unit Tests
+The unit tests live in the `tests` folder and only use `unittest` from the Python standard library.  To run the tests without
+running the static analyzers, use this command in the project folder:
+
+```bash
+python -m unittest discover --start-directory tests --top-level-directory .
+```
+
+A few things worth knowing about the tests:
+
+1. The tests never change the computer they run on: They work in temporary folders and never start `apt`, `snap`, `ufw`, etc.
+2. Tests of things that only exist on the kiosk (file owners, signals, the Linux-only scripts) are skipped on Windows.
+3. A bug fix should come with a test that fails without the fix.  Please test the real code: Don't add code to KioskForge
+   whose only purpose is to make a test pass.  Use the `RecordingRunner` and the `RecordingLogger` found in `tests/support.py`
+   to observe what the code does.
+4. The `tests` folder is neither copied to the kiosk nor included in the Windows program.
 
 Run the script `build.py` (Windows only) to build the platform-specific installer, which is normally downloadable from
 [KioskForge.org](https://kioskforge.org).

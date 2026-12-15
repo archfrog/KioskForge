@@ -24,20 +24,20 @@
 #**********************************************************************************************************************************
 #
 # This script prepares a ZIP archive with various redacted kiosk and log files that can be sent off to the KioskForge authors.
-
-# Import Python v3.x's type hints as these are used extensively in order to allow MyPy to perform static checks on the code.
-from typing import List
+#
+# NOTE: The script must be run from the home folder of the kiosk user.
 
 import os
-import platform
+import posixpath
 import sys
 import zipfile
 
-from kiosklib.driver import KioskDriver
-from kiosklib.errors import CommandError, KioskError
-from kiosklib.invoke import invoke_text
-from kiosklib.kiosk import Kiosk
-from kiosklib.logger import Logger
+from kiosklib.core.errors import KioskError
+from kiosklib.core.logger import Logger
+from kiosklib.runtime.kioskscript import KioskScript
+
+# The options whose values are replaced with the string "REDACTED" in the copy of the kiosk file that is included in the archive.
+SENSITIVE_OPTIONS = ["comment", "user_code", "ssh_key_public", "ssh_key_private", "wifi_code", "wifi_name"]
 
 
 def strip_path_and_unhide(path : str) -> str:
@@ -45,31 +45,30 @@ def strip_path_and_unhide(path : str) -> str:
 	return os.path.basename(path).lstrip('.')
 
 
-class KioskReport(KioskDriver):
+class KioskReport(KioskScript):
 	"""This class contains the 'KioskReport' code, which prepares a ZIP file containing various logs useful for debugging."""
 
-	def __init__(self) -> None:
-		KioskDriver.__init__(self)
-
-	def _main(self, logger : Logger, origin : str, arguments : List[str]) -> None:
+	def _banner(self, logger : Logger) -> None:
 		# Output copyright information, etc.
 		print(self.version.banner())
 		print()
 
-		# Check that we're running on Linux.
-		if platform.system() != "Linux":
-			raise KioskError("This script can only be run on a Linux kiosk machine")
+	def _home_relative(self, path : str) -> str:
+		"""Returns a path in the home folder of the kiosk user relative to that folder (which is the current folder)."""
+		return posixpath.relpath(path, self.paths.home)
 
+	def _run(self, logger : Logger, origin : str) -> None:
 		# Check that we're running on a KioskForge kiosk machine.
-		if not os.path.isdir("KioskForge") or not os.path.isfile("KioskForge/KioskForge.kiosk"):
+		forge = self._home_relative(self.paths.forge)
+		if not os.path.isdir(forge) or not os.path.isfile(self._home_relative(self.paths.kiosk_file)):
 			raise KioskError("This script can only be run on a KioskForge kiosk machine")
 
-		# Parse command-line arguments.
-		if len(arguments) != 0:
-			raise CommandError('"KioskReport.py"')
-
 		# Create list of files that we want to include in the ZIP archive.
-		include = [".xsession-errors", ".local/share/xorg/Xorg.0.log"]
+		include = [
+			self._home_relative(self.paths.xsession_errors),
+			self._home_relative(self.paths.startx_log),
+			".local/share/xorg/Xorg.0.log"
+		]
 
 		# Create the list of files to be removed before the script exits.
 		cleanup = []
@@ -78,17 +77,16 @@ class KioskReport(KioskDriver):
 		try:
 			# Load the configuration, so that we can redact the sensitive/irrelevant information out of it.
 			filename = "Kiosk.kiosk"
-			kiosk = Kiosk(self.version)
 
 			# Load the kiosk and throw an exception on failure.
-			kiosk.load_safe(logger, origin + os.sep + "KioskForge.kiosk")
+			kiosk = self.kiosk_load(logger, origin)
 
 			# Replace the value of all sensitive fields with the string "REDACTED".
-			kiosk.redact(["comment", "user_password", "ssh_key_public", "ssh_key_private", "wifi_code", "wifi_name"])
+			kiosk.redact(SENSITIVE_OPTIONS)
 
+			cleanup.append(filename)
 			kiosk.save(filename)
 			include.append(filename)
-			cleanup.append(filename)
 			del filename
 
 			# Create journalctl-kiosk-events.log by extracting kiosk-related information from journalctl.
@@ -96,31 +94,28 @@ class KioskReport(KioskDriver):
 			# NOTE: journalctl's -g and -u options are next to useless as we want everything related to
 			# NOTE: KioskForge and its sibling scripts, not just everything relating to the systemd unit.
 			# NOTE: The -g (grep) option only returns a subset of the syslog entries we want to save.
-			result = invoke_text("journalctl -o short-iso")
-			if result.status != 0:
-				raise KioskError("Unable to query system log for kiosk-related events")
-			#... Filter out irrelevant lines.
-			lines = list(result.output.split(os.linesep))
-			lines = list(filter(lambda x: "Kiosk" in x, lines))
-			found = os.linesep.join(lines)
-			with open(filename, "wt", encoding="utf-8") as stream:
-				stream.write(found)
-			include.append(filename)
+			# NOTE: The system log may be gigabytes in size so it is processed one line at a time, never loaded into memory.
 			cleanup.append(filename)
-			del lines
-			del found
+			try:
+				with open(filename, "wt", encoding="utf-8") as stream:
+					for line in self.runner.lines(["journalctl", "--no-pager", "-o", "short-iso"]):
+						#... Filter out irrelevant lines.
+						if "Kiosk" in line:
+							stream.write(line + "\n")
+			except KioskError as that:
+				raise KioskError("Unable to query system log for kiosk-related events") from that
+			include.append(filename)
 			del filename
-			del result
 
 			# Create systemd list of units, and their statuses, in case one or more units are failing.
 			filename = "systemctl-list-units.txt"
-			result = invoke_text("systemctl list-units")
+			result = self.runner.run("systemctl list-units")
 			if result.status != 0:
 				raise KioskError("Unable to query systemctl for list of units and their statuses")
+			cleanup.append(filename)
 			with open(filename, "wt", encoding="utf-8") as stream:
 				stream.write(result.output)
 			include.append(filename)
-			cleanup.append(filename)
 			del filename
 			del result
 
@@ -135,8 +130,6 @@ class KioskReport(KioskDriver):
 					name = strip_path_and_unhide(file)
 					print(f"... Adding: {file} as {name}")
 					archive.write(file, name)
-				del file
-				del name
 			print()
 			del filename
 

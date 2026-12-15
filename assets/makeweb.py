@@ -3,10 +3,10 @@
 
 import os
 
-from kiosklib.convert import KEYBOARDS
-from kiosklib.locales import LOCALES
-from kiosklib.logger import TextWriter
-from kiosklib.timezones import TIMEZONES
+from kiosklib.config.convert import KEYBOARDS
+from kiosklib.config.locales import LOCALES
+from kiosklib.core.logger import TextWriter
+from kiosklib.config.timezones import TIMEZONES
 
 # Fetch and normalize RAMDISK environment variable.
 ramdisk = os.environ["RAMDISK"]

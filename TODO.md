@@ -15,31 +15,26 @@ Please notice that the task list of KioskForge is *currently* found in two place
 6. `[x]` = Completed, a task that has been closed for some reason.
 
 ## Tasks in the Source Code
-**NOTE:** Use `grep -FR TODO: *.py kiosklib/*.py` to see the current list of task items embedded in the source code.  These are
+**NOTE:** Use `grep -FR TODO: *.py kiosklib` to see the current list of task items embedded in the source code.  These are
 also reported by `pylint`, which is automatically invoked by the `check.py` script (so simply run `check.py` to see them).
 
 ## Open Tasks
 # TODO:
 - [ ] 2026.09.03.19.24 H Why does `KioskForge.py` only wait for one minute for the target medium to be detected?  Wait forever!
-- [ ] 2026.05.31.06.51 H Make `KioskDiscovery*.py` as robust as at all possible.  All exceptions must be handled gracefully.
 - [ ] 2026.05.22.03.57 H Make the ssh key mandatory and disable all forms of password login (if not done already).
                          This can only be done if KioskForge is able to generate an SSH key for the user.  Preferably, the GUI.
 - [ ] 2026.05.12.05.28 H Move the `KioskForge.kiosk` file to `/home/kiosk` so as to simplify manual upgrades a bit and also to
                          ensure that the `user_folder` and `user_fonts` settings work relative to the `KioskForge.kiosk` file.
                          This may be problematic in terms of upgrading the `.kiosk` file - it prevents rolling back to an earlier version.
 - [ ] 2026.05.14.01.24 H Ensure the current working directory is `~` when the kiosk is launched.
-- [ ] 2026.05.10.09.55 M Rewrite this badly engineered [censored] to use plugins for each operation.  Also, `KioskSetup.py` should
-                         not directly include logic for setting up the kiosk as it should use the defined plugins instead.
 - [ ] 2026.04.21.19.19 H Reorganize the settings, there are quite a few of them now, so all things related to, say, network starts
                          with `network_` and likewise with all things related to Python.  Make the KioskForge `upgrade` command so
                          that it *automatically* renames old-style settings to the new names.  The old names cannot be used anymore.
-- [ ] 2025.11.18.22.41 H Fix `version.py` and `driver.py` so that the printed app extension is correct (currently always `.py`).
 - [ ] 2025.09.01.05.37 H GUI: Make feature to generate a new public and private SSH keypair.  Most users don't know how to do this.
 - [ ] 2025.07.19.02.53 H Implement a third level of syslog messages (DEBUG) to trace things like upgrade steps, etc.
 - [ ] 2025.07.14.17.30 H The `kiosklib` project must be split out, into its own Git repo, to allow it to be used in the GUI app.
 - [ ] 2025.07.14.17.05 H The host name should be generated on the kiosk itself, during the first post-forge boot, so as to allow
                          cloning a forged kiosk.  This requires that the `KioskConfig.py` script is updated to do this.
-- [ ] 2025.07.12.23.13 H Make `KioskForge.py upgrade X.kiosk` add new options with their default values and warn about doing so.
 - [ ] 2025.07.12.22.37 H `KioskSetup.py` should **not** change the ownership of all the files in the user's home folder.  Instead,
                          make sure that all files are created with the correct ownership right from the beginning, if possible.
 - [ ] 2025.07.12.22.02 H Can `KioskStart.py` execX the child so it replaces `KioskStart.py` in memory?  Would save 20+ MB RAM.
@@ -83,7 +78,6 @@ also reported by `pylint`, which is automatically invoked by the `check.py` scri
                          This could happen on every boot using `rsync` to synchronize the changes.
                          This is rather complex as it probably requires automounting the USB key, syncing, and then dismounting it.
 - [ ] 2025.06.26.13.26 H Add error to KioskForge if there is too little space left on the device after `prepare`.
-- [ ] 2025.05.11.01.43 H Re-enable `too-many-branches` in `pylintrc.toml` and fix the source code so that pylint doesn't reject it.
 - [ ] 2025.05.03.13.17 H Finish documentation of `web-wayland` value for `type` option in `kiosklib.setup.HELP_TEXT`.
 - [ ] 2025.05.03.05.05 H Add a `network=[none|lan|internet]`, which tells KioskForge if the kiosk has internet access or not.
                          This so that `KioskStart.py` can actually wait for an internet connection before it continues.
@@ -129,8 +123,6 @@ also reported by `pylint`, which is automatically invoked by the `check.py` scri
                          This to provide a visual clue on which fields are optional and which are not.
 - [ ] 2024.11.12.12.47 H Wrap all I/O operations in suitable `try`/`except` statements to avoid crashes on I/O errors.
 - [ ] 2025.04.07.03.01 H Add full support for IPv6.  Some users will likely need this, eventually.
-- [ ] 2025.07.07.03.45 M Fix the `too-many-statements` error issued by `pylint` and remove the `disable=too-many-statements` in
-                         `pylintrc.toml` afterwards.
 - [ ] 2025.07.07.01.25 M Stop using `cron`, `systemd` supports *timers*, which can solve the issue just as well or even better.
 - [ ] 2025.07.07.01.08 M Consider making a `kiosk.py` script which allows various forms of administration: `reboot`, `shutdown`,
                          `status`, `report`, etc.
@@ -191,6 +183,14 @@ also reported by `pylint`, which is automatically invoked by the `check.py` scri
 - [ ] 2024.10.10.xx.xx L Support Wayland instead of X11.  Use [wlr-randr](https://github.com/emersion/wlr-randr) instead of `xrandr`.
 
 ## Completed Tasks
+- [x] 2026.05.10.09.55 M Rewrite this badly engineered [censored] to use plugins for each operation.  Also, `KioskSetup.py` should
+                         not directly include logic for setting up the kiosk as it should use the defined plugins instead.
+- [x] 2025.05.11.01.43 H Re-enable `too-many-branches` in `pylintrc.toml` and fix the source code so that pylint doesn't reject it.
+- [x] 2025.07.07.03.45 M Fix the `too-many-statements` error issued by `pylint` and remove the `disable=too-many-statements` in
+                         `pylintrc.toml` afterwards.
+- [x] 2026.05.31.06.51 H Make `KioskDiscovery*.py` as robust as at all possible.  All exceptions must be handled gracefully.
+- [x] 2025.11.18.22.41 H Fix `version.py` and `driver.py` so that the printed app extension is correct (currently always `.py`).
+- [x] 2025.07.12.23.13 H Make `KioskForge.py upgrade X.kiosk` add new options with their default values and warn about doing so.
 - [x] 2025.09.04.07.01 H Make sure that Python doesn't litter the kiosk with bytecode files (they are virtually superflous).
 - [x] 2026.06.08.09.00 H Disable Bluetooth so guests don't get smart ideas about connecting headphones and stuff.
 - [x] 2026.06.06.05.10 H It seems that the Ubuntu ports server fails if two NICs (Ethernet and Wi-Fi) are present, so it would be

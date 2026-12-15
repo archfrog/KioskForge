@@ -45,7 +45,7 @@ This procedure, which has only been tested on Windows 11, gets you going quickly
 13. Insert the installation medium in your target Raspberry Pi and power it up.  The kiosk will start up after 5 to 30 minutes.
 14. Pull the power from the Raspberry Pi once your kiosk has started.  The Pi should now be ready for deployment.
 
-KioskForge should be usable on Linux if the microSD card's mount point is specified in the `KioskForge.py prepare /mnt/sd-card` command.  Just check out KioskForge from GitHub, activate the virtual environment with `venv/Scripts/activate`, and you should be set.
+KioskForge is also usable on Linux: `KioskForge.py prepare my.kiosk` finds the mounted installation medium on its own and `KioskForge.py prepare my.kiosk /mnt/sd-card` uses the specified mount point.  Just check out KioskForge from GitHub, activate the virtual environment with `source .venv/bin/activate`, and you should be set.
 
 ## Documentation
 Currently, the primary source of documentation for KioskForge is the documentation installed with the Windows installer as `.html`

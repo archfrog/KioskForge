@@ -26,109 +26,44 @@
 # This script is a tiny UDP broadcast discovery client, which allows us to discover all KioskForge kiosks on the LAN.
 
 import sys
-import socket
-from time import perf_counter
 from typing import List
 
-from kiosklib.discovery import COMMAND, SERVICE
-from kiosklib.driver import KioskDriver
-from kiosklib.errors import CommandError
-from kiosklib.logger import Logger
-from kiosklib.network import lan_address, lan_broadcast_address
+from kiosklib.core.driver import KioskDriver
+from kiosklib.core.errors import CommandError, KioskError
+from kiosklib.core.logger import Logger
+from kiosklib.discovery.client import DiscoveryClient
+from kiosklib.discovery.protocol import BROADCAST, SERVICE
+from kiosklib.runtime.network import lan_address, lan_broadcast_address
 
 
 class KioskDiscoveryClient(KioskDriver):
 	"""Defines the KioskDiscoveryClient class, sends an UDP broadcast packet on the LAN to discover kiosks on it."""
 
-	def __init__(self) -> None:
-		KioskDriver.__init__(self)
-
 	def _main(self, logger : Logger, origin : str, arguments : List[str]) -> None:
 		del origin
 
 		# Parse command-line arguments.
-		if len(arguments) != 0:						# pylint: disable=duplicate-code
-			raise CommandError('"KioskDiscoveryClient.py"')
+		if len(arguments) != 0:
+			raise CommandError(f'"{self.version.program}"')
 
-		# Compute the x.y.?.? prefix of our own LAN address to filter out packets NOT originating from the LAN.
-		lan_subnet = '.'.join(lan_address().split('.')[:2])
+		# Send the request to the entire LAN segment, no matter what size the LAN is, using the 'limited broadcast' address.
+		targets = [(BROADCAST, SERVICE)]
 
-		# Create an UDP socket.
-		client = socket.socket(socket.AF_INET, socket.SOCK_DGRAM, socket.IPPROTO_UDP)
-
-		# Set a timeout so the socket does not block indefinitely when trying to receive data.
-		client.settimeout(5)
-
-		# Precompute a few variables to speed up things marginally.
-		prefix_data = f"{COMMAND}: "
-		prefix_size = len(prefix_data)
-
-		found = {}
-		timeout = perf_counter() + 15.0
+		# Kiosks forged by KioskForge v1.13 and earlier only listen on the x.y.z.255 address so send the request there, too.
+		source = ""
 		try:
-			# Broadcast request to all the kiosks on the LAN to send us their info by replying.
-			client.sendto(COMMAND.encode('utf-8'), (lan_broadcast_address(), SERVICE))
+			source = lan_address()
+			targets.append((lan_broadcast_address(), SERVICE))
+		except KioskError as that:
+			logger.error(f"Warning: {that.text}")
 
-			while perf_counter() < timeout:
-				# TODO: Make this multi-threaded or something.  The current approach is very naive and even lame.
-				# TODO: A queue should be used to enqueue requests so that background threads could process the queue.
-				try:
-					# Wait for a message from a KioskForge client (an ordinary desktop or laptop computer).
-					try:
-						(message, remote) = client.recvfrom(1024)
-					except TimeoutError:
-						continue
-
-					# Extract the server's IP and port number.
-					(address, service) = remote
-					del remote
-
-					# Convert the message from bytes into UTF-8.
-					try:
-						command = message.decode('utf-8')
-					except UnicodeError:
-						print(f"({address}:{service}) Warning: Received malformed UTF-8 string")
-						continue
-					del message
-
-					# Ensure we only accept replies from the current LAN.
-					if '.'.join(address.split('.')[:2]) != lan_subnet:
-						logger.error(f"({address}:{service}) Ignoring packet from outside LAN segment")
-						continue
-
-					# Ignore malformed packets.
-					if command[:prefix_size] != prefix_data:
-						logger.error(f"({address}:{service}) Ignoring malformed packet")
-						continue
-
-					# Extract data portion of reply from broadcast server.
-					suffix_data = command[prefix_size:]
-
-					# Split the received data into separate fields.
-					fields = suffix_data.split("|")
-
-					# Convert old formats to newest format and ignore invalid packets.
-					match len(fields):
-						case 3:
-							# Silently convert from old three-field format into current four-field format.
-							fields.append("unknown")
-						case 4:
-							pass
-						case _:
-							logger.error(f"({address}:{service}) Ignoring invalid packet")
-
-					# Record the kiosk as found (to be reported below).
-					found[address] = fields
-					del fields
-				except TimeoutError:
-					break
-		finally:
-			client.close()
+		# Broadcast the request, a few times, and collect the replies from the kiosks for 15 seconds.
+		# NOTE: The replies are received by a background thread, see 'DiscoveryClient', so that none of them are lost.
+		found = DiscoveryClient(targets, logger.error, source).discover(15.0)
 
 		# Print out the found addresses and their host names.
-		for address, fields in found.items():
-			[hostname, version, comment, model] = fields
-			print(f"{address}  {hostname}  {model}  {version}  {comment}")
+		for address, identity in sorted(found.items()):
+			print(f"{address}  {identity.hostname}  {identity.model}  {identity.version}  {identity.comment}")
 
 
 if __name__ == "__main__":
