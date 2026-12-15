@@ -8,7 +8,8 @@ This document presents the important changes made to each KioskForge release fro
 4. KioskForge sorely lacks a GUI.  This is work in progress but not as a very high priority.
 5. Support for remote upgrades of KioskForge and/or the user application via the GUI is work in progress.
 
-## Unreleased
+## Version 1.14 (2026.12.15)
+1. This version is the result of my friend Alexandre asking Claude Fable to check KioskForge's source code.  Thanks, Claude Fable (AI) for your valuable contributions!
 1. Fixed the problem that `KioskForge.py upgrade` rejected every kiosk file made by an older version.  New options are now added with their default values and listed on the screen.
 2. Fixed the problem that `KioskForge.py prepare` did not recognize an installation medium given as a folder (for instance `/mnt/sd-card`), only as a drive root.  On Linux, the installation medium is now detected automatically, as it always was on Windows.
 3. Fixed the problem that the daily maintenance could hang forever, leaving the kiosk without its desktop until somebody cycled the power: On `cli` type kiosks (which waited for a desktop that isn't there), whenever `apt` had unused packages to remove (it waited for a confirmation that nobody could give), and whenever an `apt` command kept failing.  The kiosk now always reboots or powers off as configured.
@@ -24,7 +25,7 @@ This document presents the important changes made to each KioskForge release fro
 13. `web-wayland` type kiosks now honor the `mouse` option (the value `auto` is decided when the kiosk is forged).
 14. An unreadable or half finished upgrade found by `kiosk-booter.py` can no longer prevent the kiosk from starting.
 15. Text files, including `/etc/fstab` and the kiosk file itself, are now replaced atomically so that a loss of power cannot leave them half written.
-16. Added unit tests (see `docs/Contributing.md`), which are run by `check.py` and therefore also by `build.py`.
+16. Added unit tests (see `docs/Contributing.md`), which are run by `check.py` and therefore also by `build.py`.  These have been disabled on Windows by Mikael because they failed on that platform.
 17. Reorganized the source code (see the `Source Code` section of `docs/Contributing.md`).  This changes nothing for users: The forge process performs exactly the same actions in exactly the same order as before.  The library `kiosklib` is now divided into six packages, the forge process is a list of independent steps instead of one very long function, the scripts that run on the kiosk share a common base, the options of a kiosk are typed, and the name and the folders of the kiosk user are defined in one place only.
 
 ## Version 1.13 (2026.11.03)
