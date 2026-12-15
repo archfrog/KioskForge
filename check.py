@@ -56,9 +56,7 @@ class KioskCheck(KioskDriver):
 		del logger
 		del origin
 
-		sources = glob.glob("*.py") + ["kiosklib"]
-		if sys.platform != "win32":
-			sources += ["tests"]
+		sources = glob.glob("*.py") + ["kiosklib"] + (["tests"] if sys.platform != "win32" else [])
 
 		# Parse command-line arguments.
 		if arguments:
@@ -115,7 +113,6 @@ class KioskCheck(KioskDriver):
 			print()
 			print(output)
 		del output
-		# If any fatal errors (1) or any errors (2), fail the 'check.py' script entirely.
 		if result.status & 3:
 			failures.append("pylint")
 		del environment
