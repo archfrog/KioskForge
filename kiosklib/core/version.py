@@ -26,7 +26,7 @@
 import sys
 
 PRODUCT = "KioskForge"
-VERSION = "1.13"
+VERSION = "1.14"
 COMPANY = "The KioskForge Team"
 CONTACT = "contact@kioskforge.org"
 WEBSITE = "https://kioskforge.org/"
