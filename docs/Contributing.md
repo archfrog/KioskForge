@@ -25,8 +25,8 @@ To prepare for developing on KioskForge, follow this procedure:
 6. Activate the virtual environment on Windows: `.venv\Scripts\activate`
 7. Activate the virtual environment on Linux/Mac: `source .venv/bin/activate`
 8. Download and install required dependencies: `uv sync`
-9. Run the static analyzers and the unit tests on Windows: `check`
-10. Run the static analyzers and the unit tests on Linux: `./check.py`
+9. Run the static analyzers (but not the unit tests) on Windows: `uv run check`
+10. Run the static analyzers and the unit tests on Linux: `uv run check.py`
 
 ### Dependencies
 The actual list of [PyPi](https://pypi.org) packages that KioskForge uses is as follows:
@@ -48,11 +48,11 @@ Set up these environment variables:
 | `PYTHONDONTWRITEBYTECODE` | `1`   | Disable the generation of needless Python byte-code files everywhere.                   |
 | `RAMDISK`                 | path  | A temporary folder, preferably on a RAM disk.  This is used for caching tool data, etc. |
 
-The environment variables should be set at all times when working on KioskForge, especially when using the `build.py` and
+These environment variables should be set at all times when working on KioskForge, especially when using the `build.py` and
 `check.py` development scripts.
 
-Run the script `check.py` (all platforms) to make MyPy, pylint, and Pyrefly check the code and report any discovered issues.
-The script finishes by running the unit tests.
+Run the script `check.py` on all platforms to make MyPy, pylint, and Pyrefly check the code and report any discovered issues.
+The script finishes by running the unit tests.  The `check.py` script is run with the command: `uv run check.py`.
 
 ### Source Code
 The scripts in the project folder (`KioskForge.py`, `KioskSetup.py`, etc.) are thin: They parse the command line and call the
@@ -117,11 +117,14 @@ A few things worth knowing about the tests:
    whose only purpose is to make a test pass.  Use the `RecordingRunner` and the `RecordingLogger` found in `tests/support.py`
    to observe what the code does.
 4. The `tests` folder is neither copied to the kiosk nor included in the Windows program.
+5. The unit tests have been disabled on Windows because they failed because Claude Fable has no Windows environment to test in.
 
 Run the script `build.py` (Windows only) to build the platform-specific installer, which is normally downloadable from
 [KioskForge.org](https://kioskforge.org).
 
 **NOTE**:
-The `build.py` takes an option, `--ship`, which you should not attempt to use.  It builds the Windows setup program using [Inno Setup](https://jrsoftware.org/isinfo.php) and updates the documentation on my personal web server, so it *will* fail on your equipment as you don't have the SSH configuration and key to my personal web server...
+The `build.py` takes an option, `--ship`, which you should not attempt to use.  It builds the Windows setup program using
+[Inno Setup](https://jrsoftware.org/isinfo.php) and updates the documentation on my personal web server, so it *will* fail on your
+equipment as you don't have the SSH configuration and key to my personal web server...
 
-Development currently takes place on a Windows 11 desktop computer.  Linux support is limited, but I'll be happy to help.
+Development is currently done on a Windows 11 computer.  Linux support is limited, but I'll be happy to help.
