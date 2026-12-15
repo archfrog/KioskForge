@@ -20,18 +20,18 @@ also reported by `pylint`, which is automatically invoked by the `check.py` scri
 
 ## Open Tasks
 # TODO:
-- [ ] 2026.12.15.17.26 H Kiosks built on Ubuntu Server 26.04.1 cannot forge when `wear_reduction` is enabled because 26.04.1 seems
-                         to enable ZRAM swap unlike 24.04.x.  The solution requires passing the target platform to each forge step
-                         (in `ForgeContext`) so that the step can see that it should **not** attempt to edit the
-                         `/etc/default/zramswap` file.  Actually, the problem is that Fable has "fixed" my code - it worked before.
-                         My code did not fail if the replacement string was not present, an error on my part, which Fable's does.
+- [ ] 2026.12.15.18.36 H Kiosks using Ubuntu Server 26.04.1 still have issues with touchscreens - you need to double-click for it
+                         to register.  This is probably an issue in KioskForge's configuration of X11 or Tkinter somewhere.  It
+                         could also be an issue with MPV, which plays back videos and handles it when the user clicks the touch
+                         screen.  Ubuntu Server 26.04.1 provides MPV v0.41.0 instead of MPV v0.37.0 in Ubuntu 24.04.5.  This could
+                         possibly also be a bug in MPV itself.  I'd like to support Ubuntu 26.04 so fix this!
 - [ ] 2026.12.15.17.18 H Kiosks built on Ubuntu Server 26.04.1 reports an error about an invalid argument in the kernel cmdline.
 - [ ] 2026.12.15.17.08 H Claude Fable trashed the nice forge log a bit by outputting various status messages without STEP, etc.
                          More specifically, this happens in `KioskConfig.py` when disabling unused network cards and when assigning
                          Wi-Fi power state when `wifi_boost` is enabled.
 - [ ] 2026.12.15.14.50 H `check.py`: Make `pylint` run with `-j 0` again once a new version of the `dill` package is released.
                          It was changed to `-j 1` because `dill` 0.4.1 crashes in multi-threaded mode on Python 3.15.3.
-- [ ] 2026.12.15.16.25 H Consider to desnapify the target kiosk if and only if it does not use Chromium or Wayland.
+- [ ] 2026.12.15.16.25 H Consider to desnapify the target kiosk if and only if it does not use Chromium or Wayland (both snaps).
 - [ ] 2026.09.03.19.24 H Why does `KioskForge.py` only wait for one minute for the target medium to be detected?  Wait forever!
 - [ ] 2026.05.22.03.57 H Make the ssh key mandatory and disable all forms of password login (if not done already).
                          This can only be done if KioskForge is able to generate an SSH key for the user.  Preferably, the GUI.
@@ -195,6 +195,13 @@ also reported by `pylint`, which is automatically invoked by the `check.py` scri
 - [ ] 2024.10.10.xx.xx L Support Wayland instead of X11.  Use [wlr-randr](https://github.com/emersion/wlr-randr) instead of `xrandr`.
 
 ## Completed Tasks
+- [x] 2026.12.15.18.13 H Fable fixed the long-standing issue to print the proper extension (`.py` or `.exe`) after the product name
+                         but this looks silly.  Not Fable's fault.  It should display the product name without an extension.
+- [x] 2026.12.15.17.26 H Kiosks built on Ubuntu Server 26.04.1 cannot forge when `wear_reduction` is enabled because 26.04.1 seems
+                         to enable ZRAM swap unlike 24.04.x.  The solution requires passing the target platform to each forge step
+                         (in `ForgeContext`) so that the step can see that it should **not** attempt to edit the
+                         `/etc/default/zramswap` file.  Actually, the problem is that Fable has "fixed" my code - it worked before.
+                         My code did not fail if the replacement string was not present, an error on my part, which Fable's does.
 - [x] 2026.05.10.09.55 M Rewrite this badly engineered [censored] to use plugins for each operation.  Also, `KioskSetup.py` should
                          not directly include logic for setting up the kiosk as it should use the defined plugins instead.
 - [x] 2025.05.11.01.43 H Re-enable `too-many-branches` in `pylintrc.toml` and fix the source code so that pylint doesn't reject it.
