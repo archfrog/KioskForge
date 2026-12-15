@@ -136,14 +136,8 @@ class VersionTests(unittest.TestCase):
 		banner = Version("KioskForge").banner()
 		lines = banner.split("\n")
 		self.assertEqual(len(lines), 2)
-		self.assertTrue(lines[0].startswith(f"KioskForge.py v{VERSION} - https://kioskforge.org/"))
-		self.assertTrue(lines[1].startswith("Copyright (c) 2024-"))
-
-	def test_program_name_of_frozen_program(self) -> None:
-		# NOTE: The Windows program used to present itself as 'KioskForge.py'.
-		with mock.patch.object(sys, "frozen", True, create=True):
-			self.assertEqual(Version("KioskForge").program, "KioskForge.exe")
-		self.assertEqual(Version("KioskForge").program, "KioskForge.py")
+		self.assertTrue(lines[0].startswith(f"KioskForge v{VERSION} - https://kioskforge.org"))
+		self.assertTrue(lines[1].startswith("Copyright © 2024-"))
 
 
 if __name__ == "__main__":

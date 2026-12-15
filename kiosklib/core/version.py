@@ -29,24 +29,61 @@ PRODUCT = "KioskForge"
 VERSION = "1.14"
 COMPANY = "The KioskForge Team"
 CONTACT = "contact@kioskforge.org"
-WEBSITE = "https://kioskforge.org/"
+WEBSITE = "https://kioskforge.org"
 
 class Version:
 	"""A simple wrapper around everything related to version information about the running script."""
 
 	def __init__(self, basename : str) -> None:
-		self.product = PRODUCT
+		self.__product = PRODUCT
+		self.__version = VERSION
+		self.__company = COMPANY
+		self.__contact = CONTACT
+		self.__website = WEBSITE
 		# NOTE: The scripts are '.py' files unless they have been made into a Windows program by PyInstaller.
-		self.program = basename + (".exe" if getattr(sys, "frozen", False) else ".py")
-		self.version = VERSION
-		self.company = COMPANY
-		self.contact = CONTACT
+		self.__project = basename
+		self.__program = basename + (".exe" if getattr(sys, "frozen", False) else ".py")
+
+	@property
+	def product(self) -> str:
+		return self.__product
+
+	@property
+	def project(self) -> str:
+		return self.__project
+
+	@property
+	def program(self) -> str:
+		return self.__program
+
+	@property
+	def version(self) -> str:
+		return self.__version
+
+	@property
+	def company(self) -> str:
+		return self.__company
+
+	@property
+	def contact(self) -> str:
+		return self.__contact
+
+	@property
+	def website(self) -> str:
+		return self.__website
 
 	def banner(self) -> str:
-		result  = f"{self.program} v{self.version} - {WEBSITE}"
-		if CONTACT:
-			result += f" - {CONTACT}"
+		result = f"{self.product}"
+		if self.project != self.product:
+			result += f".{self.project}"
+
+		result += f" v{self.version} - {self.website}"
+
+		if self.contact:
+			result += f" - {self.contact}"
+
 		result += "\n"
 		# NOTE: BSD-style licenses do NOT require an "All rights reserved." phrase.
-		result += f"Copyright (c) 2024-2026 {self.company}."
+		result += f"Copyright © 2024-2026 {self.company}."
+
 		return result
