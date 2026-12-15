@@ -175,7 +175,8 @@ def text_write_atomic(
 				# NOTE: Only root can give a file away: An unprivileged user, who replaces the file of another user, becomes
 				# NOTE: the new owner of the file, exactly as when the file is copied and renamed with the standard tools.
 				with contextlib.suppress(PermissionError):
-					os.chown(temporary, previous.st_uid, previous.st_gid)
+					if sys.platform != "win32":
+						os.chown(temporary, previous.st_uid, previous.st_gid)
 
 		# Atomically replace the target file with the temporary file.
 		os.replace(temporary, path)

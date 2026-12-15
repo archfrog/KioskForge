@@ -40,7 +40,7 @@ from kiosklib.core.logger import Logger, SYSLOG_LOG_ERR, SYSLOG_LOG_INFO
 from kiosklib.core.paths import KioskPaths
 
 # Many tests rely on POSIX features (access bits, owners, signals) and are skipped on Windows.
-POSIX = os.name == "posix"
+POSIX = sys.platform != "win32"
 
 # The root folder of the project (the parent of the 'tests' folder).
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -50,13 +50,14 @@ def user_id() -> int:
 	"""Returns the numeric id of the user that runs the tests (POSIX only)."""
 	if sys.platform != "win32":
 		return os.getuid()
+
 	raise unittest.SkipTest("Requires POSIX users")
 
 
 def user_name() -> str:
 	"""Returns the name of the user that runs the tests (POSIX only)."""
 	if sys.platform != "win32":
-		import pwd				# pylint: disable=import-outside-toplevel
+		import pwd				# pylint: disable=import-outside-toplevel, import-error
 		return pwd.getpwuid(os.getuid()).pw_name
 	raise unittest.SkipTest("Requires POSIX users")
 
@@ -64,7 +65,7 @@ def user_name() -> str:
 def group_name() -> str:
 	"""Returns the name of the primary group of the user that runs the tests (POSIX only)."""
 	if sys.platform != "win32":
-		import grp				# pylint: disable=import-outside-toplevel
+		import grp				# pylint: disable=import-outside-toplevel, import-error
 		return grp.getgrgid(os.getgid()).gr_name
 	raise unittest.SkipTest("Requires POSIX groups")
 

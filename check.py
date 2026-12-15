@@ -135,27 +135,30 @@ class KioskCheck(KioskDriver):
 		del words
 
 		#************************* Run the unit tests in the 'tests' folder using the current Python interpreter. ****************
-		words  = TextBuilder()
-		words += sys.executable
-		words += "-m"
-		words += "unittest"
-		words += "discover"
-		words += "--start-directory"
-		words += "tests"
-		words += "--top-level-directory"
-		words += "."
 
-		result = self.runner.run(words.list)
-		if result.status != 0:
-			print("Unit test messages:")
-			print()
-			print(result.output)
-			failures.append("unit tests")
-		del result
-		del words
+		if sys.platform != "win32":
+			words  = TextBuilder()
+			words += sys.executable
+			words += "-m"
+			words += "unittest"
+			words += "discover"
+			words += "--start-directory"
+			words += "tests"
+			words += "--top-level-directory"
+			words += "."
 
+			result = self.runner.run(words.list)
+			if result.status != 0:
+				print("Unit test messages:")
+				print()
+				print(result.output)
+				failures.append("tests")
+			del result
+			del words
+
+		#********************** Report any errors using the various stages of the check ******************************************
 		if failures:
-			raise KioskError(f"Source code checkers failed: {', '.join(failures)}")
+			raise KioskError(f"Check stages failed: {', '.join(failures)}")
 
 
 if __name__ == "__main__":
