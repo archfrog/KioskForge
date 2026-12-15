@@ -22,7 +22,11 @@ KioskForge supports the following features:
 * Configuring basic Linux things such as hostname, keyboard layout, locale, time zone, etc.
 
 ## Target Audience
-The level of IT expertise needed to use KioskForge as an end user is about *intermediate*.  You don't have to know Linux or how to run programs on Linux; all you need to know is how to edit a well-documented text file, make an installation medium, and invoke KioskForge to make its modifications of the installation medium.  After the forge process is over, something which takes 5 to 30 minutes depending on the speed of the medium and the target Raspberry Pi (5 is much faster than 4B), you simply turn off the kiosk (using either SSH and the Linux `poweroff` command, or by simply unplugging the Pi) and deploy it where you need it deployed.
+The level of IT expertise needed to use KioskForge as an end user is about *intermediate*.  You don't have to know Linux or how to
+run programs on Linux; all you need to know is how to edit a well-documented text file, make an installation medium, and invoke
+KioskForge to make its modifications of the installation medium.  After the forge process is over, something which takes 5 to 30
+minutes depending on the speed of the medium and the target Raspberry Pi (5 is much faster than 4B), you simply turn off the kiosk
+(using either SSH and the Linux `poweroff` command, or by simply unplugging the Pi) and deploy it where you need it deployed.
 
 The basic idea behind KioskForge is that it should be **easy**, **safe**, and **automatic** to deploy a new kiosk.
 
@@ -45,7 +49,9 @@ This procedure, which has only been tested on Windows 11, gets you going quickly
 13. Insert the installation medium in your target Raspberry Pi and power it up.  The kiosk will start up after 5 to 30 minutes.
 14. Pull the power from the Raspberry Pi once your kiosk has started.  The Pi should now be ready for deployment.
 
-KioskForge is also usable on Linux: `KioskForge.py prepare my.kiosk` finds the mounted installation medium on its own and `KioskForge.py prepare my.kiosk /mnt/sd-card` uses the specified mount point.  Just check out KioskForge from GitHub, activate the virtual environment with `source .venv/bin/activate`, and you should be set.
+KioskForge is also usable on Linux: `KioskForge.py prepare my.kiosk` finds the mounted installation medium on its own and
+`KioskForge.py prepare my.kiosk /mnt/sd-card` uses the specified mount point.  Just check out KioskForge from GitHub, activate the
+virtual environment with `source .venv/bin/activate`, and you should be set.
 
 ## Documentation
 Currently, the primary source of documentation for KioskForge is the documentation installed with the Windows installer as `.html`
