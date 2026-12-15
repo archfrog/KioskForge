@@ -56,7 +56,9 @@ class KioskCheck(KioskDriver):
 		del logger
 		del origin
 
-		sources = glob.glob("*.py") + ["kiosklib", "tests"]
+		sources = glob.glob("*.py") + ["kiosklib"]
+		if sys.platform != "win32":
+			sources += ["tests"]
 
 		# Parse command-line arguments.
 		if arguments:
@@ -135,8 +137,7 @@ class KioskCheck(KioskDriver):
 		del words
 
 		#************************* Run the unit tests in the 'tests' folder using the current Python interpreter. ****************
-
-		if sys.platform != "win32":
+		if "tests" in sources:
 			words  = TextBuilder()
 			words += sys.executable
 			words += "-m"
