@@ -9,7 +9,7 @@ This document presents the important changes made to each KioskForge release fro
 5. Support for remote upgrades of KioskForge and/or the user application via the GUI is work in progress.
 
 ## Version 1.14 (2026.12.15)
-1. This version is the result of my friend Alexandre asking Claude Fable to check KioskForge's source code.  Thanks, Claude Fable (AI) for your valuable contributions!
+1. This version is the result of my friend Alexandre asking Claude Fable (AI) to check KioskForge's source code.  Thanks, Claude Fable for your valuable contributions!
 1. Fixed the problem that `KioskForge.py upgrade` rejected every kiosk file made by an older version.  New options are now added with their default values and listed on the screen.
 2. Fixed the problem that `KioskForge.py prepare` did not recognize an installation medium given as a folder (for instance `/mnt/sd-card`), only as a drive root.  On Linux, the installation medium is now detected automatically, as it always was on Windows.
 3. Fixed the problem that the daily maintenance could hang forever, leaving the kiosk without its desktop until somebody cycled the power: On `cli` type kiosks (which waited for a desktop that isn't there), whenever `apt` had unused packages to remove (it waited for a confirmation that nobody could give), and whenever an `apt` command kept failing.  The kiosk now always reboots or powers off as configured.
