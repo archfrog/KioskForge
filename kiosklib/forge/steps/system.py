@@ -64,7 +64,7 @@ class PackageManagerStep(ForgeStep):
 			"$nrconf{restart} = 'a';"
 		)
 
-		# Configure 'apt' to never update package lists on its own.  We do this in a cron job below.
+		# Configure 'apt' to never update package lists on its own: This is done during the optional daily maintenance cron job.
 		script += ReplaceTextAction(
 			"... Configuring 'apt' to never update package lists automatically.",
 			"/etc/apt/apt.conf.d/10periodic",
