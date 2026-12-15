@@ -20,6 +20,8 @@ also reported by `pylint`, which is automatically invoked by the `check.py` scri
 
 ## Open Tasks
 # TODO:
+- [ ] 2026.12.15.14.50 H `check.py`: Make `pylint` run with `-j 0` again once a new version of the `dill` package is released.
+                         It was changed to `-j 1` because `dill` 0.4.1 crashes in multi-threaded mode on Python 3.15.3.
 - [ ] 2026.09.03.19.24 H Why does `KioskForge.py` only wait for one minute for the target medium to be detected?  Wait forever!
 - [ ] 2026.05.22.03.57 H Make the ssh key mandatory and disable all forms of password login (if not done already).
                          This can only be done if KioskForge is able to generate an SSH key for the user.  Preferably, the GUI.
