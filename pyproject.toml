@@ -5,14 +5,14 @@ description = "KioskForge generates Raspberry Pi kiosks on top of Ubuntu Server"
 readme = "README.md"
 requires-python = ">=3.15"
 dependencies = [
-    "ast-serialize==0.13.1",
-    "bcrypt==5.1.0",
-    "mypy==2.4.1",
+    "ast-serialize>=0.13.1",
+    "bcrypt>=5.1.0",
+    "mypy>=2.5.0",
     "pefile==2023.2.7",
-    "pyinstaller==6.22.3",
-    "pyinstaller-versionfile==3.1.0",
-    "pylint==4.2.0",
-    "pyrefly==1.5.3",
+    "pyinstaller>=6.22.3",
+    "pyinstaller-versionfile>=3.1.0",
+    "pylint>=4.2.0",
+    "pyrefly>=1.5.3",
 ]
 
 [tool.pylint.messages_control]
