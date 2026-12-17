@@ -89,7 +89,7 @@ class SetupScriptTests(FolderTestCase):
 	def test_clears_the_screen_and_presents_itself(self) -> None:
 		self.main()
 		self.assertEqual(self.output.getvalue(), "\033[2J\033[1;1H")
-		self.assertTrue(self.logger.infos[0].startswith("KioskSetup.py v"))
+		self.assertTrue(self.logger.infos[0].startswith("KioskForge.KioskSetup v"))
 		self.assertIn("*** LAN IP: 192.168.1.50", self.logger.infos)
 
 	def test_programs_inherit_non_interactive_environment(self) -> None:
