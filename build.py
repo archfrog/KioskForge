@@ -49,9 +49,9 @@ DOCS = [
 	"Contributing.html",
 	"FAQ.html",
 	"Guide.html",
-	"License.html",
+	"LICENSE.html",
 	"Manual.html",
-	"ReadMe.html",
+	"README.html",
 ]
 
 
@@ -73,10 +73,10 @@ class Paths:
 		self.__temppath = temppath
 
 		# Ensure all directories exist.
-		os.makedirs(self.__ramdisk, mode=0o664, exist_ok=True)
-		os.makedirs(self.__rootpath, mode=0o664, exist_ok=True)
-		os.makedirs(self.__shippath, mode=0o664, exist_ok=True)
-		os.makedirs(self.__temppath, mode=0o664, exist_ok=True)
+		os.makedirs(self.__ramdisk, mode=0o770, exist_ok=True)
+		os.makedirs(self.__rootpath, mode=0o770, exist_ok=True)
+		os.makedirs(self.__shippath, mode=0o770, exist_ok=True)
+		os.makedirs(self.__temppath, mode=0o770, exist_ok=True)
 
 	@property
 	def ramdisk(self) -> str:
@@ -143,8 +143,8 @@ class KioskBuild(KioskDriver):
 
 		# The static list of documentation files to convert from Markdown (.md) to HTML (.html).
 		files = {
-			"License.md"           : f"KioskForge v{version.version} License",
-			"ReadMe.md"            : f"KioskForge v{version.version} Read Me",
+			"LICENSE.md"           : f"KioskForge v{version.version} License",
+			"README.md"            : f"KioskForge v{version.version} Read Me",
 			"docs/Changes.md"      : f"KioskForge v{version.version} Change Log",
 			"docs/Contributing.md" : f"KioskForge v{version.version} Contributing",
 			"docs/FAQ.md"          : f"KioskForge v{version.version} Frequently Asked Questions",
@@ -196,7 +196,7 @@ class KioskBuild(KioskDriver):
 
 	def build_exe(self, settings : Settings, paths : Paths, version : Version) -> None:
 		workpath = paths.rootpath + os.sep + "PyInstaller"
-		os.makedirs(workpath, mode=0o664, exist_ok=True)
+		os.makedirs(workpath, mode=0o770, exist_ok=True)
 
 		# Prepare version.version for use with PyInstaller, which rejects leading zeroes ("1.02" => "1.2").
 		fixed = '.'.join([step.lstrip('0') or '0' for step in version.version.split('.')])
@@ -354,10 +354,6 @@ class KioskBuild(KioskDriver):
 		# Delete two standard arguments that we don't currently use for anything.
 		del logger
 		del origin
-
-		# Check that we're running on Windows, this script has not yet been ported to and tested on Linux.
-		if sys.platform != "win32":
-			raise KioskError("The build.py script currently only works on Windows")
 
 		# Parse command-line arguments.
 		settings = Settings()
