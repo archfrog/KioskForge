@@ -3,7 +3,7 @@
 
 #define MyAppName "KioskForge"
 #define MyAppVersion "$$VERSION$$"
-#define MyAppPublisher "Vendsyssel Historiske Museum"
+#define MyAppPublisher "The KioskForge Team"
 #define MyAppURL "https://kioskforge.org/"
 #define MyAppExeName MyAppName + ".exe"
 #define MyAppAssocName MyAppName + " Kiosk"
