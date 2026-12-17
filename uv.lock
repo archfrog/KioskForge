@@ -167,14 +167,14 @@ dependencies = [
 
 [package.metadata]
 requires-dist = [
-    { name = "ast-serialize", specifier = "==0.13.1" },
-    { name = "bcrypt", specifier = "==5.1.0" },
+    { name = "ast-serialize", specifier = ">=0.13.1" },
+    { name = "bcrypt", specifier = ">=5.1.0" },
     { name = "mypy", specifier = ">=2.5.0" },
     { name = "pefile", specifier = "==2023.2.7" },
-    { name = "pyinstaller", specifier = "==6.22.3" },
-    { name = "pyinstaller-versionfile", specifier = "==3.1.0" },
-    { name = "pylint", specifier = "==4.2.0" },
-    { name = "pyrefly", specifier = "==1.5.3" },
+    { name = "pyinstaller", specifier = ">=6.22.3" },
+    { name = "pyinstaller-versionfile", specifier = ">=3.1.0" },
+    { name = "pylint", specifier = ">=4.2.0" },
+    { name = "pyrefly", specifier = ">=1.5.3" },
 ]
 
 [[package]]
