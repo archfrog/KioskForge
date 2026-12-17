@@ -16,3 +16,10 @@ uv sync
 ```bash
 uv lock --upgrade
 ```
+
+### Modify version of pinned dependencies
+This modifies `pyproject.toml`, `uv.lock`, and the environment in one operation.
+
+```bash
+uv add "mypy>=2.5.0"
+```
