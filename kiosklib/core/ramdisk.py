@@ -37,7 +37,7 @@ def ramdisk_get() -> str:
 	if not result:
 		raise KioskError("No RAMDISK environment variable found.")
 
-	# Ensure the ramdisk variable is terminated by a directory separator, this simplifies the code below.
+	# Ensure the ramdisk variable is terminated by a directory separator, this simplifies the client code.
 	# NOTE: Adding a directory separator here also helps to eliminate double directory separators in generated paths.
 	if result[-1] != os.sep:
 		result += os.sep
